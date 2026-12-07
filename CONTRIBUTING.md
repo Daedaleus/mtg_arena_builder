@@ -17,7 +17,7 @@ tools; Linux needs the usual egui packages (see `.github/workflows/ci.yml`).
 
 ```powershell
 mise trust          # once per clone: allow the tasks in mise.toml
-mise install        # Rust (with clippy, rustfmt, llvm-tools), cargo-llvm-cov, git-cliff
+mise install        # Rust (with clippy, rustfmt, llvm-tools), cargo-llvm-cov, git-cliff, cargo-deny
 mise tasks          # list of tasks
 ```
 
@@ -26,6 +26,7 @@ mise tasks          # list of tasks
 | `mise run check` | Formatting, Clippy (warnings as errors), all tests |
 | `mise run fmt` | Format the code |
 | `mise run coverage` | Test coverage, fails below 90 % (HTML report in `target/llvm-cov/html`) |
+| `mise run audit` | Known vulnerabilities in the dependencies (cargo-deny, like the Audit workflow) |
 | `mise run build` | `check`, then the release build |
 | `mise run install` | `build`, then a versioned copy with SHA-256 in `dist/`. On Windows also `dist\MTG Arena Builder.exe` (statically linked, no installation needed), a desktop shortcut, and a running instance is stopped and restarted |
 | `mise run changelog` | Preview of the next release notes |
@@ -105,7 +106,10 @@ programs (Microsoft Defender on Windows, ClamAV for all). If GitHub has no
 free macOS runner, the run still passes; Windows and Linux must always pass.
 [audit.yml](.github/workflows/audit.yml) checks the dependencies for known
 vulnerabilities (cargo-deny) on changes and weekly; Dependabot proposes
-updates.
+updates. Dependabot only updates direct dependencies, so the weekly run
+fails when a new advisory hits an indirect one (for example `url` or
+`serde_json`). Fix: `cargo update -p <crate>` (the advisory names the version),
+then `mise run audit` and a pull request.
 
 ## Releasing
 

@@ -3,6 +3,7 @@
 # Tasks:   mise tasks          (list)
 #          mise run check      (fmt, Clippy, tests)
 #          mise run coverage   (test coverage, at least 90 %)
+#          mise run audit      (known vulnerabilities in dependencies)
 #          mise run install    (release build into dist/; Windows: shortcut, restart the app)
 #
 # On Windows mise runs commands with `cmd /c`, elsewhere with `sh`: hence one
@@ -13,6 +14,7 @@
 rust = { version = "1.100", components = "clippy,rustfmt,llvm-tools" }
 "github:taiki-e/cargo-llvm-cov" = "0.9.1"
 git-cliff = "2.14.2"
+"github:EmbarkStudios/cargo-deny" = "0.22.3"
 
 [vars]
 # Interface, program start and test helpers don't count for coverage.
@@ -49,6 +51,10 @@ run = [
     'cargo llvm-cov --lib --locked --html --ignore-filename-regex "{{vars.coverage_ignore}}"',
     'cargo llvm-cov report --summary-only --ignore-filename-regex "{{vars.coverage_ignore}}" --fail-under-lines {{vars.coverage_min}}',
 ]
+
+[tasks.audit]
+description = "Check dependencies against the RustSec advisories (like the Audit workflow)"
+run = "cargo-deny check advisories"
 
 [tasks.build]
 description = "Check, then build the release version"
