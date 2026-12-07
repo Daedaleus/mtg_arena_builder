@@ -22,12 +22,18 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A newer push to a pull request replaces the running check. On main and
+# tags every run finishes, so main doesn't show a cancelled (red) run.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
+  # mise downloads tools from GitHub releases (cargo-llvm-cov, cargo-deny …);
+  # without a token those requests share the low limit of the runner's IP
+  # and fail with "API rate limit exceeded".
+  GITHUB_TOKEN: ${{ github.token }}
 
 # Default for all jobs: read only. Jobs that need more (release) say so.
 permissions:
