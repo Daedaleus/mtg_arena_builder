@@ -55,33 +55,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [Windows, Linux, macOS]
         # macOS only for pull requests and release tags: on pushes to main
         # GitHub repeatedly assigned no macOS runner and cancelled the job
         # after 15 minutes, which turns the whole run red (continue-on-error
         # doesn't help with a job that never starts). Pull requests still
         # check every change on macOS before it reaches main.
-        exclude: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/main' && '[{"name":"macOS"}]' || '[]') }}
-        include:
-          - name: Windows
-            os: windows-latest
-            artifact: mtg_arena_builder-windows-x64
-            binary: target/release/mtg_arena_builder.exe
-            optional: false
-          - name: Linux
-            os: ubuntu-latest
-            artifact: mtg_arena_builder-linux-x64
-            binary: target/release/mtg_arena_builder
-            optional: false
-          - name: macOS
-            os: macos-latest
-            artifact: mtg_arena_builder-macos-arm64
-            binary: target/release/mtg_arena_builder
-            # GitHub often assigns macOS runners late or not at all – a
-            # failure there doesn't fail the run (Windows and Linux do).
-            optional: true
-    runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.optional }}
+        # The list holds names only: an `include` entry for macOS would add
+        # the job back even after an `exclude`.
+        name: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/main' && '["Windows","Linux"]' || '["Windows","Linux","macOS"]') }}
+    runs-on: ${{ matrix.name == 'Windows' && 'windows-latest' || matrix.name == 'Linux' && 'ubuntu-latest' || 'macos-latest' }}
+    # GitHub often assigns macOS runners late or not at all – a failure
+    # there doesn't fail the run (Windows and Linux do).
+    continue-on-error: ${{ matrix.name == 'macOS' }}
+    env:
+      ARTIFACT: mtg_arena_builder-${{ matrix.name == 'Windows' && 'windows-x64' || matrix.name == 'Linux' && 'linux-x64' || 'macos-arm64' }}
     # Without cache (e.g. after changes to Cargo.toml or the toolchain)
     # Windows needs over 30 minutes for Clippy, tests and the release build.
     timeout-minutes: 60
@@ -108,9 +95,9 @@ jobs:
         run: |
           ext=""
           if [ "$RUNNER_OS" = Windows ]; then ext=".exe"; fi
-          name="${{ matrix.artifact }}$ext"
+          name="$ARTIFACT$ext"
           mkdir -p dist
-          cp "${{ matrix.binary }}" "dist/$name"
+          cp "target/release/mtg_arena_builder$ext" "dist/$name"
           cd dist
           # Windows (Git Bash) and Linux have sha256sum, macOS only shasum.
           if command -v sha256sum > /dev/null; then
@@ -130,7 +117,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Defender reports a detection (exit $LASTEXITCODE)" }
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.artifact }}
+          name: ${{ env.ARTIFACT }}
           path: dist/*
           if-no-files-found: error
 
