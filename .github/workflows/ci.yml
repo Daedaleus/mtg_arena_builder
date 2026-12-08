@@ -55,6 +55,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        name: [Windows, Linux, macOS]
+        # macOS only for pull requests and release tags: on pushes to main
+        # GitHub repeatedly assigned no macOS runner and cancelled the job
+        # after 15 minutes, which turns the whole run red (continue-on-error
+        # doesn't help with a job that never starts). Pull requests still
+        # check every change on macOS before it reaches main.
+        exclude: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/main' && '[{"name":"macOS"}]' || '[]') }}
         include:
           - name: Windows
             os: windows-latest
