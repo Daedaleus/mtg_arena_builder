@@ -2,6 +2,7 @@
 //! more of the mana) and cards that stayed affordable in hand for a long time.
 
 use super::*;
+use crate::carddb::{ROLE_COUNTER, ROLE_REMOVAL};
 
 /// From this many own turns on, an affordable card counts as "long in hand".
 pub const HELD_TURNS: u32 = 3;
@@ -17,9 +18,9 @@ pub struct HeldCard<'a> {
 }
 
 /// Cards that were affordable in hand for at least [`HELD_TURNS`] own turns
-/// (by card name). Instants (e.g. protection tricks) are often held back on
-/// purpose – they don't count. Affordable means: mana value at most the
-/// number of own lands (without colors).
+/// (by card name). Instants (e.g. protection tricks) and removal are often
+/// held back on purpose – they don't count. Affordable means: mana value at
+/// most the number of own lands (without colors).
 pub fn held_cards<'a>(g: &GameRecord, db: &'a CardDb) -> Vec<HeldCard<'a>> {
     let mut held: Vec<HeldCard> = Vec::new();
     // The last turn doesn't count: the game ended in it.
@@ -29,7 +30,9 @@ pub fn held_cards<'a>(g: &GameRecord, db: &'a CardDb) -> Vec<HeldCard<'a>> {
         let playable = crate::turnplan::without_legend_duplicates(db, &t.hand, &t.board);
         for c in playable.iter().filter_map(|grp| card(db, *grp)) {
             let castable = !c.is_land() && !c.is_instant() && c.cmc > 0 && c.cmc <= t.lands_me;
-            if !castable || !counted.insert(&c.name) {
+            // Removal is held back for a threat on purpose, that's no mistake.
+            let reactive = c.has_role(ROLE_REMOVAL) || c.has_role(ROLE_COUNTER);
+            if !castable || reactive || !counted.insert(&c.name) {
                 continue;
             }
             match held.iter_mut().find(|h| h.card.name == c.name) {

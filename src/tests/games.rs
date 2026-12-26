@@ -871,6 +871,28 @@ fn legendary_already_in_play_is_not_suggested() {
 }
 
 #[test]
+fn held_back_removal_is_no_mistake() {
+    let db = std_db();
+    // Lava Spike (removal) waits for a threat, the bears could have been cast.
+    let mut t = turn(1, true);
+    t.hand = vec![SPIKE, BEAR];
+    t.lands_me = 2;
+    let turns = (1..=4)
+        .map(|n| TurnStat {
+            turn: n,
+            ..t.clone()
+        })
+        .chain([turn(5, false)])
+        .collect();
+    let g = game("removal", Some(false), turns);
+    let held: Vec<&str> = held_cards(&g, &db)
+        .iter()
+        .map(|h| h.card.name.as_str())
+        .collect();
+    assert_eq!(held, ["Grizzly Bears"]);
+}
+
+#[test]
 fn skipped_attacks_respect_blockers_and_tap_abilities() {
     let db = std_db();
     let mut t = turn(5, true);

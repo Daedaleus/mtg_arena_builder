@@ -53,6 +53,12 @@ pub(super) fn roles_of(text: &str) -> u8 {
             "fights another target",
             "damage equal to its power to target",
             "sacrifices a creature",
+            // Auras that neutralise an opposing creature (Pacifism and
+            // the like) do the same job as removal.
+            "enchanted creature gets -",
+            "enchanted creature can't attack",
+            "enchanted creature loses all abilities",
+            "enchanted creature doesn't untap",
         ])
     {
         roles |= ROLE_REMOVAL;

@@ -50,6 +50,15 @@ fn score(target: &Card, cand: &Card) -> f32 {
     s
 }
 
+/// Removal and counterspells are only replaced by cards with the same job:
+/// an aura that neutralises an opposing creature is no swap for one that
+/// strengthens an own creature, even if both are creature auras.
+fn same_job(target: &Card, cand: &Card) -> bool {
+    [ROLE_REMOVAL, ROLE_COUNTER]
+        .into_iter()
+        .all(|role| !target.has_role(role) || cand.has_role(role))
+}
+
 /// Searches up to `limit` replacement cards for `target_key` in the collection.
 ///
 /// * `deck_colors` – color identity of the deck; the replacement must fit into it.
@@ -78,7 +87,8 @@ pub fn suggest(
                 && cand.is_land() == target.is_land()
                 && cand.types.iter().any(|t| target.types.contains(t))
                 && cand.colors & !deck_colors == 0
-                && cand.cmc.abs_diff(target.cmc) <= 1;
+                && cand.cmc.abs_diff(target.cmc) <= 1
+                && same_job(target, cand);
             fits.then(|| Suggestion {
                 key: key.clone(),
                 name: cand.name.clone(),
