@@ -103,9 +103,9 @@ Every push to `main` and every pull request runs
 [ci.yml](.github/workflows/ci.yml) on Windows, Linux and macOS: formatting,
 Clippy, tests, release build, test coverage and a malware scan of the built
 programs (Microsoft Defender on Windows, ClamAV for all). macOS runs for pull
-requests and release tags only – on pushes to `main` GitHub often assigned no
-macOS runner. A failing macOS job doesn't fail the run; Windows and Linux
-must always pass.
+requests only – GitHub often assigned no macOS runner, which turned runs on
+`main` red and blocked releases. A failing macOS job doesn't fail the run;
+Windows and Linux must always pass.
 [audit.yml](.github/workflows/audit.yml) checks the dependencies for known
 vulnerabilities (cargo-deny) on changes and weekly; Dependabot proposes
 updates. Dependabot only updates direct dependencies, so the weekly run
@@ -128,7 +128,7 @@ then `mise run audit` and a pull request.
 
 The tag triggers the full CI run. If everything passes and the tag matches the
 version in `Cargo.toml`, the job "GitHub release" publishes the programs
-(Windows, Linux, macOS if built) with `.sha256` files, a `SHA256SUMS.txt` and a
+(Windows and Linux) with `.sha256` files, a `SHA256SUMS.txt` and a
 signed build provenance attestation.
 
 The release notes start with **What's changed**: all commits since the
