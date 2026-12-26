@@ -1,6 +1,6 @@
-# Checks and builds the app on Windows, Linux and macOS.
-# Formatting and coverage run once (Linux); Clippy, tests and the release
-# build on all three systems. The built programs are available as artifacts
+# Checks and builds the app on Windows and Linux, for pull requests also on
+# macOS. Formatting and coverage run once (Linux); Clippy, tests and the
+# release build on every system. The built programs are available as artifacts
 # of the run.
 #
 # A version tag (e.g. `v0.2.0`, matching `version` in Cargo.toml) triggers the
@@ -55,14 +55,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS only for pull requests and release tags: on pushes to main
-        # GitHub repeatedly assigned no macOS runner and cancelled the job
-        # after 15 minutes, which turns the whole run red (continue-on-error
-        # doesn't help with a job that never starts). Pull requests still
-        # check every change on macOS before it reaches main.
+        # macOS only for pull requests: GitHub repeatedly assigned no macOS
+        # runner and cancelled the job after 15 minutes. continue-on-error
+        # doesn't help with a job that never starts – the run turns red and
+        # on a release tag the release is skipped. Pull requests still check
+        # every change on macOS before it reaches main.
         # The list holds names only: an `include` entry for macOS would add
         # the job back even after an `exclude`.
-        name: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/main' && '["Windows","Linux"]' || '["Windows","Linux","macOS"]') }}
+        name: ${{ fromJSON(github.event_name == 'pull_request' && '["Windows","Linux","macOS"]' || '["Windows","Linux"]') }}
     runs-on: ${{ matrix.name == 'Windows' && 'windows-latest' || matrix.name == 'Linux' && 'ubuntu-latest' || 'macos-latest' }}
     # GitHub often assigns macOS runners late or not at all – a failure
     # there doesn't fail the run (Windows and Linux do).
@@ -181,8 +181,8 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml"
             exit 1
           fi
-      # macOS may be missing (see above) – then the release only contains
-      # Windows and Linux.
+      # Releases contain Windows and Linux (macOS is built for pull
+      # requests only, see above).
       - uses: actions/download-artifact@v8
         with:
           pattern: mtg_arena_builder-*

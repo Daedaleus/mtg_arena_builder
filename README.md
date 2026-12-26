@@ -14,8 +14,9 @@ The interface is available in **English and German** (follows the operating
 system, changeable under *Settings*); card names and card images use the same
 language.
 
-> Day-to-day use is on Windows. Linux and macOS builds are compiled and tested
-> in CI but have not been tried in real use yet.
+> Day-to-day use is on Windows. The Linux build is compiled and tested in CI
+> but has not been tried in real use yet. macOS is checked in CI for pull
+> requests; there is no macOS download, build it from source.
 
 ![Tournament decks: what your collection is missing for a deck, wildcards and replacements](docs/screenshots/tournament-decks.png)
 

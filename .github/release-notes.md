@@ -4,7 +4,6 @@
 |---|---|
 | Windows (x64) | `mtg_arena_builder-windows-x64.exe` |
 | Linux (x64) | `mtg_arena_builder-linux-x64` |
-| macOS (Apple Silicon) | `mtg_arena_builder-macos-arm64` (only if the macOS build finished) |
 
 Every file was built by GitHub Actions from the tagged commit, scanned with
 ClamAV (and Microsoft Defender for Windows) and has a signed build
