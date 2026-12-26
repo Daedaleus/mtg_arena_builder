@@ -92,8 +92,19 @@ fn removal_is_replaced_by_removal() {
         "murder",
         5,
     );
-    assert_eq!(s[0].name, "Doom Blade");
-    assert_eq!(s[1].name, "Pump");
+    let names: Vec<&str> = s.iter().map(|x| x.name.as_str()).collect();
+    assert_eq!(names, ["Doom Blade"], "no card with another job");
+    // Without other removal there is no suggestion at all (#60).
+    let s = suggest(
+        &db,
+        &owned(&["pump"]),
+        None,
+        black,
+        &HashSet::new(),
+        "murder",
+        5,
+    );
+    assert!(s.is_empty());
 }
 
 #[test]

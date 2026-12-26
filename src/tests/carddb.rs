@@ -56,6 +56,19 @@ fn roles_from_text() {
         ROLE_PUMP
     );
     assert_eq!(roles_of("<b>Destroy target creature.</b>"), ROLE_REMOVAL);
+    // Auras on an opposing creature are removal, auras on an own one aren't.
+    assert_eq!(
+        roles_of(
+            "Enchanted creature loses all abilities and is a Toy artifact creature with base power and toughness 0/2 in addition to its other types."
+        ),
+        ROLE_REMOVAL
+    );
+    assert_eq!(
+        roles_of("Enchanted creature can't attack or block."),
+        ROLE_REMOVAL
+    );
+    assert_eq!(roles_of("Enchanted creature gets -2/-2."), ROLE_REMOVAL);
+    assert_eq!(roles_of("Enchanted creature gets +1/+1 and has flying."), 0);
 }
 
 #[test]
