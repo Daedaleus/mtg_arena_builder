@@ -9,4 +9,8 @@ ignore = [
     # there, not from the network. An update needs a newer egui.
     { id = "RUSTSEC-2026-0194", reason = "quick-xml via accesskit_unix (Linux D-Bus only); needs egui upgrade" },
     { id = "RUSTSEC-2026-0195", reason = "quick-xml via accesskit_unix (Linux D-Bus only); needs egui upgrade" },
+    # zbus 4.4 comes in the same way (accesskit_unix needs ^4, fixed only in
+    # 5.19.1). The program is a client on the user's session bus for screen
+    # readers; only a process of the same user could cut that connection.
+    { id = "RUSTSEC-2026-0724", reason = "zbus via accesskit_unix (Linux session bus, accessibility only); needs egui upgrade" },
 ]
