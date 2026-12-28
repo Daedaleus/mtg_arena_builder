@@ -14,11 +14,11 @@ impl App {
     }
 
     /// Side panel with the events.
-    pub(super) fn events_panel(&mut self, ctx: &egui::Context) {
+    pub(super) fn events_panel(&mut self, root: &mut egui::Ui) {
         self.ensure_gg_events(false);
-        egui::SidePanel::left("gg_events")
-            .default_width(330.0)
-            .show(ctx, |ui| {
+        egui::Panel::left("gg_events")
+            .default_size(330.0)
+            .show(root, |ui| {
                 ui.add_space(6.0);
                 ui.strong(tr!("events.events", v = self.settings.format.name()));
                 ui.horizontal(|ui| {

@@ -35,6 +35,8 @@ pub(super) struct Shooter {
     since: Instant,
     prepared: bool,
     requested: bool,
+    /// Filled by the screenshot callback of eframe.
+    image: std::sync::Arc<std::sync::Mutex<Option<std::sync::Arc<egui::ColorImage>>>>,
 }
 
 impl Shooter {
@@ -45,6 +47,7 @@ impl Shooter {
             since: Instant::now() + FIRST_WAIT,
             prepared: false,
             requested: false,
+            image: Default::default(),
         }
     }
 }
@@ -75,15 +78,10 @@ impl App {
             return;
         }
 
-        let image = ctx.input(|i| {
-            i.events.iter().find_map(|e| match e {
-                egui::Event::Screenshot { image, .. } => Some(image.clone()),
-                _ => None,
-            })
-        });
         let Some(shooter) = self.shooter.as_mut() else {
             return;
         };
+        let image = shooter.image.lock().ok().and_then(|mut i| i.take());
         if let Some(image) = image.filter(|_| shooter.requested) {
             let path = shooter.dir.join(file);
             if let Err(e) = save_png(&image, &path) {
@@ -95,7 +93,12 @@ impl App {
             shooter.since = Instant::now();
         } else if !shooter.requested {
             shooter.requested = true;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot);
+            let slot = shooter.image.clone();
+            ctx.request_screenshot(move |image| {
+                if let Ok(mut s) = slot.lock() {
+                    *s = Some(image);
+                }
+            });
         }
     }
 
@@ -129,7 +132,7 @@ impl App {
 }
 
 fn save_png(image: &egui::ColorImage, path: &std::path::Path) -> anyhow::Result<()> {
-    let [w, h] = image.size;
+    let [w, h] = image.resolution();
     let buffer = image::RgbaImage::from_raw(w as u32, h as u32, image.as_raw().to_vec())
         .ok_or_else(|| anyhow::anyhow!("unexpected image size"))?;
     if let Some(parent) = path.parent() {

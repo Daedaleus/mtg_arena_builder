@@ -165,9 +165,9 @@ pub(super) fn card<R>(
     title: impl Into<String>,
     content: impl FnOnce(&mut egui::Ui) -> R,
 ) -> R {
-    egui::Frame::none()
+    egui::Frame::NONE
         .stroke(theme::card_stroke(ui.ctx()))
-        .rounding(theme::CARD_ROUNDING)
+        .corner_radius(theme::CARD_ROUNDING)
         .inner_margin(theme::CARD_PADDING)
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
