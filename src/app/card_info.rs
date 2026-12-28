@@ -82,7 +82,7 @@ impl App {
     fn card_image(&self, ui: &mut egui::Ui, key: &str) {
         if let Some(tex) = self.images.textures.get(key) {
             ui.add(
-                egui::Image::new((tex.id(), tex.size_vec2()))
+                egui::Image::new((tex.id(), tex.resolution_vec2()))
                     .fit_to_exact_size(super::theme::CARD_IMAGE),
             );
         } else if self.images.failed.borrow().contains_key(key) {

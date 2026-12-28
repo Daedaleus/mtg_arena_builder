@@ -320,18 +320,20 @@ impl eframe::App for App {
         self.save_settings();
     }
 
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = root.ctx().clone();
+        let ctx = &ctx;
         self.handle_messages();
         self.drive_screenshots(ctx);
         self.companion(ctx);
-        self.top_bar(ctx);
+        self.top_bar(root);
         self.settings_window(ctx);
         match self.tab {
-            Tab::Meta => self.side_panel(ctx),
-            Tab::Events => self.events_panel(ctx),
+            Tab::Meta => self.side_panel(root),
+            Tab::Events => self.events_panel(root),
             _ => {}
         }
-        egui::CentralPanel::default().show(ctx, |ui| {
+        egui::CentralPanel::default().show(root, |ui| {
             if self.db.is_none() {
                 toned(ui, Tone::Bad, self.db_status());
                 ui.label(tr!("app.set_arena_folder_under"));

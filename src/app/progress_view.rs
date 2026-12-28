@@ -46,13 +46,15 @@ pub(super) fn progress_view(ui: &mut egui::Ui, games: &[GameRecord], db: &CardDb
                     .x_axis_label(tr!("progress_view.game"))
                     .legend(Legend::default())
                     .show(ui, |plot| {
-                        plot.line(Line::new(PlotPoints::from(ranks)).name(tr!("progress_view.constructed")).color(good));
+                        plot.line(Line::new(tr!("progress_view.constructed"), PlotPoints::from(ranks)).color(good));
                         plot.line(
-                            Line::new(PlotPoints::from(progress::queue_series(
-                                games,
-                                progress::Queue::Limited,
-                            )))
-                            .name(tr!("progress_view.limited_2"))
+                            Line::new(
+                                tr!("progress_view.limited_2"),
+                                PlotPoints::from(progress::queue_series(
+                                    games,
+                                    progress::Queue::Limited,
+                                )),
+                            )
                             .color(warn),
                         );
                     });
@@ -96,12 +98,11 @@ pub(super) fn progress_view(ui: &mut egui::Ui, games: &[GameRecord], db: &CardDb
                 .x_axis_label(tr!("progress_view.game"))
                 .show(ui, |plot| {
                     plot.line(
-                        Line::new(PlotPoints::from(overall))
-                            .name(tr!("progress_view.games"))
+                        Line::new(tr!("progress_view.games"), PlotPoints::from(overall))
                             .width(2.5_f32),
                     );
                     for (label, series) in decks {
-                        plot.line(Line::new(PlotPoints::from(series)).name(label));
+                        plot.line(Line::new(label, PlotPoints::from(series)));
                     }
                 });
         });

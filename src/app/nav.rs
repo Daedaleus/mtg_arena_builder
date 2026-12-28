@@ -84,9 +84,9 @@ impl App {
     /// Game mode switch, highlighted: everything below applies to it.
     pub(super) fn mode_switch(&mut self, ui: &mut egui::Ui) {
         let mut mode = self.settings.mode;
-        egui::Frame::none()
+        egui::Frame::NONE
             .fill(theme::accent_fill(ui.ctx()))
-            .rounding(theme::NAV_ROUNDING)
+            .corner_radius(theme::NAV_ROUNDING)
             .inner_margin(theme::NAV_PADDING)
             .show(ui, |ui| {
                 ui.label(RichText::new(tr!("chrome.format")).strong());
@@ -115,7 +115,7 @@ impl App {
             let text = RichText::new(area.label()).size(theme::AREA_TEXT);
             let open = self.tab.area() == area;
             if ui
-                .add(egui::SelectableLabel::new(open, text))
+                .add(egui::Button::selectable(open, text))
                 .on_hover_text(area.hint())
                 .clicked()
                 && !open
@@ -138,7 +138,7 @@ impl App {
         for tab in area.tabs().iter().copied().filter(|t| t.fits(mode)) {
             let (label, hint) = tab.sub_label();
             if ui
-                .add(egui::SelectableLabel::new(self.tab == tab, label))
+                .add(egui::Button::selectable(self.tab == tab, label))
                 .on_hover_text(hint)
                 .clicked()
             {

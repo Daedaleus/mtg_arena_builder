@@ -5,8 +5,8 @@ use super::*;
 impl App {
     // ---------------------------------------------------------------- UI ----
 
-    pub(super) fn top_bar(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::top("top").show(ctx, |ui| {
+    pub(super) fn top_bar(&mut self, root: &mut egui::Ui) {
+        egui::Panel::top("top").show(root, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 ui.heading(RichText::new(tr!("chrome.mtg_arena_builder")).strong());
@@ -24,7 +24,7 @@ impl App {
             }
             ui.add_space(4.0);
         });
-        self.status_bar(ctx);
+        self.status_bar(root);
     }
 
     /// Top right: settings, companion, read collection.
@@ -55,8 +55,8 @@ impl App {
     }
 
     /// Status line at the bottom: running fetches, message, card data.
-    fn status_bar(&self, ctx: &egui::Context) {
-        egui::TopBottomPanel::bottom("status").show(ctx, |ui| {
+    fn status_bar(&self, root: &mut egui::Ui) {
+        egui::Panel::bottom("status").show(root, |ui| {
             ui.horizontal(|ui| {
                 if self.tour.pending > 0 || self.syncing {
                     ui.spinner();
@@ -72,10 +72,10 @@ impl App {
         });
     }
 
-    pub(super) fn side_panel(&mut self, ctx: &egui::Context) {
-        egui::SidePanel::left("archetypes")
-            .default_width(310.0)
-            .show(ctx, |ui| {
+    pub(super) fn side_panel(&mut self, root: &mut egui::Ui) {
+        egui::Panel::left("archetypes")
+            .default_size(310.0)
+            .show(root, |ui| {
                 ui.add_space(6.0);
                 ui.strong(tr!("chrome.archetypes", v = self.settings.format.name()));
                 ui.horizontal(|ui| self.archetype_buttons(ui));

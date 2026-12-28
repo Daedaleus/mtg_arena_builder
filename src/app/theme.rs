@@ -21,12 +21,12 @@ pub(super) const CARD_ROUNDING: f32 = 8.0;
 
 /// Background of key figure tiles.
 pub(super) fn tile_fill(ctx: &egui::Context) -> Color32 {
-    ctx.style().visuals.faint_bg_color
+    ctx.global_style().visuals.faint_bg_color
 }
 
 /// Frame line of cards.
 pub(super) fn card_stroke(ctx: &egui::Context) -> egui::Stroke {
-    ctx.style().visuals.widgets.noninteractive.bg_stroke
+    ctx.global_style().visuals.widgets.noninteractive.bg_stroke
 }
 
 /// Text size of the main areas in the navigation.
@@ -37,7 +37,11 @@ pub(super) const NAV_PADDING: f32 = 4.0;
 
 /// Background that highlights the frame of everything: the game mode.
 pub(super) fn accent_fill(ctx: &egui::Context) -> Color32 {
-    ctx.style().visuals.selection.bg_fill.gamma_multiply(0.35)
+    ctx.global_style()
+        .visuals
+        .selection
+        .bg_fill
+        .gamma_multiply(0.35)
 }
 
 /// Meaning of a color; the color itself depends on the design.
@@ -86,7 +90,7 @@ const LIGHT: Palette = Palette {
 };
 
 fn palette(ctx: &egui::Context) -> &'static Palette {
-    if ctx.style().visuals.dark_mode {
+    if ctx.global_style().visuals.dark_mode {
         &DARK
     } else {
         &LIGHT
@@ -123,7 +127,7 @@ pub(super) const CARD_IMAGE: egui::Vec2 = egui::vec2(244.0, 340.0);
 
 /// Set spacing and text size for the whole interface.
 pub(super) fn apply(ctx: &egui::Context, zoom: f32) {
-    ctx.style_mut(|style| {
+    ctx.global_style_mut(|style| {
         style.spacing.item_spacing = ITEM_SPACING;
         style.spacing.button_padding = BUTTON_PADDING;
     });

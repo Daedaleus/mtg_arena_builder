@@ -28,9 +28,9 @@ pub(super) fn stat_tile(
     tone: Option<Tone>,
     sub: impl Into<String>,
 ) -> egui::Response {
-    egui::Frame::none()
+    egui::Frame::NONE
         .fill(theme::tile_fill(ui.ctx()))
-        .rounding(theme::CARD_ROUNDING)
+        .corner_radius(theme::CARD_ROUNDING)
         .inner_margin(theme::TILE_PADDING)
         .show(ui, |ui| {
             ui.set_min_width(theme::TILE_WIDTH);

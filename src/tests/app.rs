@@ -2,13 +2,21 @@ use super::*;
 use crate::games::Rank;
 use crate::testutil::*;
 
+/// Runs one egui pass without a window. Without a renderer nobody applies
+/// the texture changes, so they are dropped on purpose.
+fn run(ctx: &egui::Context, add_contents: impl FnMut(&mut egui::Ui)) {
+    ctx.run_ui(egui::RawInput::default(), add_contents)
+        .textures_delta
+        .clear();
+}
+
 fn render(games: &[GameRecord]) {
     let db = std_db();
     let ctx = egui::Context::default();
     // Two passes: egui fixes sizes in the first one.
     for _ in 0..2 {
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| progress_view(ui, games, &db));
+        run(&ctx, |root| {
+            egui::CentralPanel::default().show(root, |ui| progress_view(ui, games, &db));
         });
     }
 }
@@ -47,8 +55,8 @@ fn sim_page_renders() {
         .collect();
     let report = crate::sim::trial(&deck, &db, &[], 50, 1, crate::sim::Rules::default());
     let ctx = egui::Context::default();
-    let _ = ctx.run(egui::RawInput::default(), |ctx| {
-        egui::CentralPanel::default().show(ctx, |ui| super::widgets::sim_view(ui, &report));
+    run(&ctx, |root| {
+        egui::CentralPanel::default().show(root, |ui| super::widgets::sim_view(ui, &report));
     });
 }
 
@@ -59,8 +67,8 @@ fn wildcard_plan_renders() {
     let eval = crate::deck::evaluate(&deck, &db, &HashMap::new());
     let plan = budget::wildcard_plan(&eval, &db, [4, 0, 0, 0], true);
     let ctx = egui::Context::default();
-    let _ = ctx.run(egui::RawInput::default(), |ctx| {
-        egui::CentralPanel::default().show(ctx, |ui| {
+    run(&ctx, |root| {
+        egui::CentralPanel::default().show(root, |ui| {
             // Draw collapsed and expanded.
             egui::CollapsingHeader::new("x")
                 .default_open(true)
@@ -133,8 +141,8 @@ fn personal_sim_renders() {
     };
     let ctx = egui::Context::default();
     for t in [&base, &full, &no_habits] {
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| super::widgets::sim_view(ui, t));
+        run(&ctx, |root| {
+            egui::CentralPanel::default().show(root, |ui| super::widgets::sim_view(ui, t));
         });
     }
 }
@@ -155,8 +163,8 @@ fn draws_companion_window() {
     };
     let ctx = egui::Context::default();
     for v in [view, live::CompanionView::default()] {
-        let _ = ctx.run(egui::RawInput::default(), |ctx| {
-            egui::CentralPanel::default().show(ctx, |ui| super::companion::draw(ui, &v));
+        run(&ctx, |root| {
+            egui::CentralPanel::default().show(root, |ui| super::companion::draw(ui, &v));
         });
     }
 }
