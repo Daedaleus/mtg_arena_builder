@@ -220,3 +220,16 @@ Deck
         want: 100
     }));
 }
+
+#[test]
+fn bottleneck_is_the_largest_shortfall() {
+    let s = Summary {
+        total: 60,
+        missing: 19,
+        need: [4, 2, 10, 3],
+        unavailable: 0,
+    };
+    assert_eq!(s.bottleneck([10, 5, 3, 1]), Some((Rarity::Rare, 7)));
+    assert_eq!(s.bottleneck([0, 5, 10, 3]), Some((Rarity::Common, 4)));
+    assert_eq!(s.bottleneck([10, 5, 10, 3]), None, "enough of everything");
+}

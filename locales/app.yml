@@ -929,6 +929,87 @@ brawl.not_legal:
 brawl.rules_ok:
   de: "Erfüllt die Brawl-Regeln (Commander, Größe, ein Exemplar, Farben)."
   en: "Meets the Brawl rules (commander, size, one copy, colours)."
+nav.home:
+  de: "Start"
+  en: "Start"
+nav.home_hint:
+  de: "Was du jetzt spielen kannst"
+  en: "What you can play right now"
+home.title:
+  de: "Was du jetzt spielen kannst"
+  en: "What you can play right now"
+home.next_deck:
+  de: "Dein nächstes Deck"
+  en: "Your next deck"
+home.ready:
+  de: "Spielbereit: alle Karten vorhanden"
+  en: "Ready to play: you own every card"
+home.craftable:
+  de: "Mit deinen Wildcards baubar"
+  en: "Craftable with your wildcards"
+home.closest:
+  de: "Am nächsten dran"
+  en: "Closest to done"
+home.share:
+  de: "%{share} % der Turnierdecks"
+  en: "%{share} % of tournament decks"
+home.owned:
+  de: "%{owned} von %{total} Karten vorhanden"
+  en: "%{owned} of %{total} cards owned"
+home.open_deck:
+  de: "Deck ansehen"
+  en: "Open deck"
+home.no_rated_decks:
+  de: "Noch kein Turnierdeck bewertet. In den Turnierdecks siehst du, was dir für jedes Deck fehlt."
+  en: "No tournament deck rated yet. Tournament decks show what you are missing for each deck."
+home.no_tournament_decks:
+  de: "Für diesen Modus gibt es keine Turnierdecks. Baue ein Deck aus deiner Sammlung."
+  en: "There are no tournament decks for this mode. Build a deck from your collection."
+home.no_decks_in_mode:
+  de: "In diesem Modus baust du dein Deck im Spiel selbst."
+  en: "In this mode you build your deck in the game itself."
+home.to_decks:
+  de: "Zu den Decks"
+  en: "Go to decks"
+home.wildcards:
+  de: "Deine Wildcards"
+  en: "Your wildcards"
+home.bottleneck:
+  de: "Dir fehlen %{n} %{rarity}-Wildcards für dieses Deck."
+  en: "You are %{n} %{rarity} wildcards short for this deck."
+home.enough_wildcards:
+  de: "Deine Wildcards reichen für dieses Deck."
+  en: "Your wildcards are enough for this deck."
+home.almost_done:
+  de: "Fast fertig"
+  en: "Almost done"
+home.rated:
+  de: "%{rated} von %{all} Archetypen bewertet."
+  en: "%{rated} of %{all} archetypes rated."
+home.rate_more:
+  de: "Weitere bewerten"
+  en: "Rate more"
+home.recent_games:
+  de: "Deine letzten Partien"
+  en: "Your recent games"
+home.record:
+  de: "%{wins} Siege, %{losses} Niederlagen in %{games} Partien"
+  en: "%{wins} wins, %{losses} losses in %{games} games"
+home.work_on:
+  de: "Woran du arbeiten kannst"
+  en: "What to work on"
+home.example:
+  de: "Zum Beispiel in Zug %{turn}: %{text}"
+  en: "For example on turn %{turn}: %{text}"
+home.won:
+  de: "Gewonnen"
+  en: "Won"
+home.lost:
+  de: "Verloren"
+  en: "Lost"
+home.unknown_result:
+  de: "Ergebnis unbekannt"
+  en: "Result unknown"
 nav.decks:
   de: "Decks"
   en: "Decks"

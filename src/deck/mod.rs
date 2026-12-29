@@ -140,6 +140,16 @@ impl Summary {
         }
     }
 
+    /// Rarity whose wildcards fall shortest for the missing cards, and by
+    /// how many; `None` if the wildcards suffice.
+    pub fn bottleneck(&self, wildcards: [u32; 4]) -> Option<(Rarity, u32)> {
+        (0..4)
+            .map(|i| (i, self.need[i].saturating_sub(wildcards[i])))
+            .filter(|(_, short)| *short > 0)
+            .max_by_key(|(i, short)| (*short, *i))
+            .map(|(i, short)| (Rarity::WILDCARDS[i], short))
+    }
+
     /// Do the available wildcards suffice to craft everything missing?
     pub fn craftable(&self, wildcards: [u32; 4]) -> bool {
         self.unavailable == 0 && (0..4).all(|i| self.need[i] <= wildcards[i])

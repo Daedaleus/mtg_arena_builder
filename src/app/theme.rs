@@ -29,6 +29,16 @@ pub(super) fn card_stroke(ctx: &egui::Context) -> egui::Stroke {
     ctx.global_style().visuals.widgets.noninteractive.bg_stroke
 }
 
+/// Text size of a page title and of the deck name on the start page.
+pub(super) const PAGE_TITLE: f32 = 26.0;
+pub(super) const HERO_TITLE: f32 = 24.0;
+/// Wildcard bars on the start page.
+pub(super) const BAR_WIDTH: f32 = 180.0;
+pub(super) const BAR_HEIGHT: f32 = 8.0;
+/// One game in the win/loss strip.
+pub(super) const RESULT_SQUARE: f32 = 18.0;
+pub(super) const RESULT_ROUNDING: f32 = 4.0;
+
 /// Text size of the main areas in the navigation.
 pub(super) const AREA_TEXT: f32 = 15.0;
 /// Corner rounding and inner padding of the game mode box.

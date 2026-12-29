@@ -3,7 +3,7 @@
 //! Split by area: `worker` (background fetches), `chrome` (top bar, side
 //! panel, settings, getting started), `lists` (tournament decks, from my
 //! collection, own list), `deck_view` (deck view with replacement cards),
-//! `games_tab` (my games, progress), `deck_check` (improve deck) and
+//! `home` (start page), `games_tab` (my games, progress), `deck_check` (improve deck) and
 //! `companion` (companion window). Logic belongs in the library's domain modules.
 //!
 //! Design follows Atomic Design: `theme` holds all design values (colors for
@@ -97,6 +97,7 @@ mod events;
 mod game_list;
 mod games_overview;
 mod games_tab;
+mod home;
 mod lists;
 mod nav;
 mod parts;
@@ -117,6 +118,8 @@ use worker::{Job, Msg, worker};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
+    /// Start page.
+    Home,
     Meta,
     Events,
     Paste,
@@ -127,13 +130,14 @@ enum Tab {
 
 impl Tab {
     /// Order as stored in `settings.json` (index = stored number).
-    const SAVED: [Tab; 6] = [
+    const SAVED: [Tab; 7] = [
         Tab::Meta,
         Tab::Paste,
         Tab::Built,
         Tab::Games,
         Tab::DeckCheck,
         Tab::Events,
+        Tab::Home,
     ];
 
     /// Does the tab make sense in game mode `mode`? Tournament decks and
@@ -144,7 +148,7 @@ impl Tab {
             Tab::Meta | Tab::Events => mode.meta().is_some(),
             Tab::Built => mode.meta().is_some() || mode.is_brawl(),
             Tab::Paste | Tab::DeckCheck => mode.has_own_decks(),
-            Tab::Games => true,
+            Tab::Home | Tab::Games => true,
         }
     }
 
@@ -257,9 +261,8 @@ impl App {
             .collect();
         let mut app = App {
             sort_by_fit: settings.sort_by_fit,
-            tab: Some(Tab::from_saved(settings.tab))
-                .filter(|t| t.fits(settings.mode))
-                .unwrap_or(Tab::Games),
+            // The app always opens on the start page.
+            tab: Tab::Home,
             deck_tab: Some(Tab::from_saved(settings.tab))
                 .filter(|t| t.area() == nav::Area::Decks)
                 .unwrap_or(Tab::Meta),
@@ -341,6 +344,7 @@ impl eframe::App for App {
             }
             self.onboarding(ui);
             match self.tab {
+                Tab::Home => self.home_tab(ui),
                 Tab::Meta => self.meta_tab(ui),
                 Tab::Paste => self.paste_tab(ui),
                 Tab::Built => self.built_tab(ui),

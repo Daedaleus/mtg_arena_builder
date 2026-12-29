@@ -16,12 +16,13 @@ use super::{App, Tab};
 /// events only load their lists on selection, hence longer. Events first:
 /// after choosing an archetype, many MTGTop8 fetches (at most every 5 s)
 /// queue up before magic.gg.
-const SHOTS: [(Tab, &str, u64); 5] = [
+const SHOTS: [(Tab, &str, u64); 6] = [
     (Tab::Events, "official-events.png", 10),
     (Tab::Meta, "tournament-decks.png", 15),
     (Tab::Games, "my-games.png", 4),
     (Tab::DeckCheck, "improve-deck.png", 4),
     (Tab::Built, "from-my-collection.png", 4),
+    (Tab::Home, "start.png", 4),
 ];
 
 /// Waiting time before the first image (card database, games, archetypes).

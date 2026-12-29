@@ -1,5 +1,5 @@
-//! Navigation: the game mode at the top left frames everything; below it
-//! three areas (Decks, My games, Improve deck); the Decks area has sub tabs
+//! Navigation: the game mode at the top frames everything; the rail on the
+//! left holds four areas (Start, Decks, My games, Improve deck); the Decks area has sub tabs
 //! per source of decks. Only what fits the game mode is shown.
 
 use super::*;
@@ -7,6 +7,8 @@ use super::*;
 /// Main area of the interface.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Area {
+    /// Start page: what you can play now.
+    Home,
     /// Decks from tournaments, events, the collection or an import.
     Decks,
     Games,
@@ -14,11 +16,12 @@ pub(super) enum Area {
 }
 
 impl Area {
-    const ALL: [Area; 3] = [Area::Decks, Area::Games, Area::Improve];
+    const ALL: [Area; 4] = [Area::Home, Area::Decks, Area::Games, Area::Improve];
 
     /// The pages of the area in display order.
     fn tabs(self) -> &'static [Tab] {
         match self {
+            Area::Home => &[Tab::Home],
             Area::Decks => &[Tab::Meta, Tab::Events, Tab::Built, Tab::Paste],
             Area::Games => &[Tab::Games],
             Area::Improve => &[Tab::DeckCheck],
@@ -32,6 +35,7 @@ impl Area {
 
     fn label(self) -> String {
         match self {
+            Area::Home => tr!("nav.home"),
             Area::Decks => tr!("nav.decks"),
             Area::Games => tr!("chrome.my_games"),
             Area::Improve => tr!("chrome.improve_deck"),
@@ -40,6 +44,7 @@ impl Area {
 
     fn hint(self) -> String {
         match self {
+            Area::Home => tr!("nav.home_hint"),
             Area::Decks => tr!("nav.decks_hint"),
             Area::Games => tr!("chrome.record_tips_games_played"),
             Area::Improve => tr!("chrome.which_cards_deck_should"),
@@ -50,6 +55,7 @@ impl Area {
 impl Tab {
     pub(super) fn area(self) -> Area {
         match self {
+            Tab::Home => Area::Home,
             Tab::Meta | Tab::Events | Tab::Built | Tab::Paste => Area::Decks,
             Tab::Games => Area::Games,
             Tab::DeckCheck => Area::Improve,
@@ -75,7 +81,7 @@ impl Tab {
                 tr!("chrome.own_list"),
                 tr!("chrome.paste_decklist_check_against"),
             ),
-            Tab::Games | Tab::DeckCheck => (String::new(), String::new()),
+            Tab::Home | Tab::Games | Tab::DeckCheck => (String::new(), String::new()),
         }
     }
 }
