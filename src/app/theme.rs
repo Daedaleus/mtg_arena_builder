@@ -24,6 +24,11 @@ pub(super) fn tile_fill(ctx: &egui::Context) -> Color32 {
     ctx.global_style().visuals.faint_bg_color
 }
 
+/// Background of boxes inside a card: a shade darker than the card.
+pub(super) fn sunken_fill(ctx: &egui::Context) -> Color32 {
+    ctx.global_style().visuals.extreme_bg_color
+}
+
 /// Frame line of cards.
 pub(super) fn card_stroke(ctx: &egui::Context) -> egui::Stroke {
     ctx.global_style().visuals.widgets.noninteractive.bg_stroke
@@ -134,6 +139,14 @@ pub(super) fn rail_fill(ctx: &egui::Context) -> Color32 {
     } else {
         Color32::from_rgb(236, 238, 242)
     }
+}
+
+/// Life totals in the companion.
+pub(super) const LIFE_TEXT: f32 = 28.0;
+
+/// Faint background in the color of a meaning (hint boxes).
+pub(super) fn tinted(color: Color32) -> Color32 {
+    color.gamma_multiply(0.14)
 }
 
 /// Text on a gold background.

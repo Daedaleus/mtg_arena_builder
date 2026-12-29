@@ -114,7 +114,8 @@ impl App {
         ui.horizontal_wrapped(|ui| {
             if self.collection.is_none() {
                 ui.label(
-                    RichText::new(tr!("deck_view.without_read_collection_everything")).color(theme::tone(ui.ctx(), Tone::Warn)),
+                    RichText::new(tr!("deck_view.without_read_collection_everything"))
+                        .color(theme::tone(ui.ctx(), Tone::Warn)),
                 );
             } else if summary.complete() {
                 ui.label(
@@ -129,42 +130,43 @@ impl App {
                         .strong(),
                 );
             } else {
-                ui.label(RichText::new(tr!("deck_view.buildable_yet")).color(theme::tone(ui.ctx(), Tone::Bad)).strong());
+                ui.label(
+                    RichText::new(tr!("deck_view.buildable_yet"))
+                        .color(theme::tone(ui.ctx(), Tone::Bad))
+                        .strong(),
+                );
             }
-            ui.label(tr!("deck_view.cards_owned", missing = summary.total - summary.missing, total = summary.total, v = summary.percent().floor() : {:.0}));
         });
-        if summary.missing > 0 {
-            ui.horizontal_wrapped(|ui| {
-                ui.label(tr!("deck_view.required_wildcards"));
-                for i in 0..4 {
-                    if summary.need[i] > 0 {
-                        let enough = summary.need[i] <= wc[i];
-                        ui.label(
-                            RichText::new(tr!(
-                                "deck_view.you_have",
-                                need = summary.need[i],
-                                rarity_names = Rarity::WILDCARDS[i].label(),
-                                wc = wc[i]
-                            ))
-                            .color(if enough {
-                                theme::tone(ui.ctx(), Tone::Good)
-                            } else {
-                                theme::tone(ui.ctx(), Tone::Bad)
-                            }),
-                        );
-                    }
-                }
-                if summary.unavailable > 0 {
-                    ui.label(
-                        RichText::new(tr!(
-                            "deck_view.cards_available_arena",
-                            unavailable = summary.unavailable
-                        ))
-                        .color(theme::tone(ui.ctx(), Tone::Bad)),
-                    );
-                }
-            });
-        }
+        ui.add_space(theme::NAV_PADDING);
+        ui.horizontal_wrapped(|ui| {
+            stat_tile(
+                ui,
+                tr!("deck_view.tile_owned"),
+                format!("{} / {}", summary.total - summary.missing, summary.total),
+                None,
+                format!("{:.0} %", summary.percent().floor()),
+            );
+            for i in (0..4).filter(|i| summary.need[*i] > 0) {
+                let enough = summary.need[i] <= wc[i];
+                stat_tile(
+                    ui,
+                    Rarity::WILDCARDS[i].label(),
+                    summary.need[i].to_string(),
+                    Some(if enough { Tone::Good } else { Tone::Bad }),
+                    tr!("deck_view.tile_you_have", wc = wc[i]),
+                );
+            }
+            if summary.unavailable > 0 {
+                stat_tile(
+                    ui,
+                    tr!("deck_view.tile_unavailable"),
+                    summary.unavailable.to_string(),
+                    Some(Tone::Bad),
+                    tr!("deck_view.tile_unavailable_sub"),
+                );
+            }
+        });
+        ui.add_space(theme::NAV_PADDING);
     }
 
     /// Buttons below the summary; clicks are applied afterwards.

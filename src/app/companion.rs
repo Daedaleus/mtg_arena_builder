@@ -46,7 +46,7 @@ impl App {
         }
         let mut builder = egui::ViewportBuilder::default()
             .with_title(tr!("companion.mtg_companion"))
-            .with_inner_size([360.0, 330.0])
+            .with_inner_size([380.0, 420.0])
             .with_min_inner_size([260.0, 180.0])
             .with_always_on_top();
         if let Ok(icon) = eframe::icon_data::from_png_bytes(include_bytes!("../../assets/icon.png"))
@@ -71,40 +71,89 @@ impl App {
     }
 }
 
-/// Draws the companion window.
+/// Draws the companion window: status, life totals as tiles, the hints
+/// (suggestions and warnings in tinted boxes) and the opponent.
 pub(super) fn draw(ui: &mut egui::Ui, view: &live::CompanionView) {
-    let green = theme::tone(ui.ctx(), Tone::Good);
-    let yellow = theme::tone(ui.ctx(), Tone::Warn);
-    ui.heading(&view.status);
+    ui.label(
+        egui::RichText::new(&view.status)
+            .strong()
+            .size(theme::AREA_TEXT),
+    );
     if let Some((me, opp)) = view.life {
-        ui.horizontal(|ui| {
-            ui.label(
-                egui::RichText::new(tr!("live_draw.you", me = me))
-                    .strong()
-                    .size(18.0),
+        ui.add_space(theme::NAV_PADDING);
+        ui.columns(2, |cols| {
+            life_tile(&mut cols[0], tr!("live_draw.you_label"), me, None);
+            life_tile(
+                &mut cols[1],
+                tr!("live_draw.opponent_label"),
+                opp,
+                Some(Tone::Bad),
             );
-            ui.label(egui::RichText::new(tr!("live_draw.opponent", opp = opp)).size(18.0));
         });
     }
     if !view.board.is_empty() {
-        ui.label(egui::RichText::new(&view.board).weak());
+        note(ui, &view.board);
     }
-    ui.separator();
-    for (level, text) in &view.hints {
-        let rich = egui::RichText::new(text);
-        ui.label(match level {
-            live::Level::Good => rich.color(green).strong(),
-            live::Level::Warn => rich.color(yellow).strong(),
-            live::Level::Info => rich,
-        });
+    ui.add_space(theme::NAV_PADDING);
+    hint_box(ui, view, live::Level::Good, Tone::Good);
+    hint_box(ui, view, live::Level::Warn, Tone::Warn);
+    for (_, text) in view.hints.iter().filter(|(l, _)| *l == live::Level::Info) {
+        ui.label(text);
     }
     if !view.opponent.is_empty() {
-        ui.separator();
-        ui.label(
-            egui::RichText::new(tr!("live_draw.opponent_2", opponent = view.opponent)).strong(),
+        ui.add_space(theme::NAV_PADDING);
+        card(
+            ui,
+            tr!("live_draw.opponent_2", opponent = view.opponent),
+            |ui| {
+                if !view.opp_cards.is_empty() {
+                    note(ui, view.opp_cards.join(", "));
+                }
+            },
         );
-        if !view.opp_cards.is_empty() {
-            ui.label(egui::RichText::new(view.opp_cards.join(", ")).weak());
-        }
     }
+}
+
+/// Life total as a tile: small label, big number.
+fn life_tile(ui: &mut egui::Ui, label: String, life: i32, tone: Option<Tone>) {
+    egui::Frame::NONE
+        .fill(theme::tile_fill(ui.ctx()))
+        .corner_radius(theme::CARD_ROUNDING)
+        .inner_margin(theme::TILE_PADDING)
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            note(ui, label);
+            let mut text = egui::RichText::new(life.to_string())
+                .size(theme::LIFE_TEXT)
+                .strong();
+            if let Some(t) = tone {
+                text = text.color(theme::tone(ui.ctx(), t));
+            }
+            ui.label(text);
+        });
+}
+
+/// Hints of one level in a box tinted in the color of its meaning.
+fn hint_box(ui: &mut egui::Ui, view: &live::CompanionView, level: live::Level, tone: Tone) {
+    let hints: Vec<&String> = view
+        .hints
+        .iter()
+        .filter(|(l, _)| *l == level)
+        .map(|(_, t)| t)
+        .collect();
+    if hints.is_empty() {
+        return;
+    }
+    let color = theme::tone(ui.ctx(), tone);
+    egui::Frame::NONE
+        .fill(theme::tinted(color))
+        .corner_radius(theme::CARD_ROUNDING)
+        .inner_margin(theme::CARD_PADDING)
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            for text in hints {
+                ui.label(egui::RichText::new(text).color(color).strong());
+            }
+        });
+    ui.add_space(theme::NAV_PADDING);
 }
