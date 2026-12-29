@@ -6,52 +6,42 @@ impl App {
     // ---------------------------------------------------------------- UI ----
 
     pub(super) fn top_bar(&mut self, root: &mut egui::Ui) {
-        egui::Panel::top("top").show(root, |ui| {
-            ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                ui.heading(RichText::new(tr!("chrome.mtg_arena_builder")).strong());
-                self.mode_switch(ui);
-                ui.separator();
-                collection_summary(ui, self.collection.as_ref());
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    self.header_controls(ui);
-                });
-            });
-            ui.add_space(4.0);
-            ui.horizontal(|ui| self.area_bar(ui));
-            if self.tab.area() == nav::Area::Decks {
-                ui.horizontal(|ui| self.sub_bar(ui));
-            }
-            ui.add_space(4.0);
-        });
         self.status_bar(root);
+        self.nav_rail(root);
+        let frame = egui::Frame::side_top_panel(&root.ctx().global_style())
+            .inner_margin(egui::vec2(theme::CARD_PADDING * 1.5, theme::CARD_PADDING));
+        egui::Panel::top("top").frame(frame).show(root, |ui| {
+            let mode = self.settings.mode;
+            let (picked, sync) = egui::Sides::new().shrink_left().show(
+                ui,
+                |ui| nav::mode_switch(ui, mode),
+                |ui| {
+                    let sync = self.header_controls(ui);
+                    ui.add_space(theme::SECTION_GAP);
+                    collection_summary(ui, self.collection.as_ref());
+                    sync
+                },
+            );
+            if let Some(m) = picked {
+                self.set_mode(m);
+            }
+            if sync {
+                self.sync_collection();
+            }
+        });
     }
 
-    /// Top right: settings, companion, read collection.
-    fn header_controls(&mut self, ui: &mut egui::Ui) {
-        if ui.button(tr!("chrome.settings")).clicked() {
-            self.show_settings = !self.show_settings;
-        }
-        if ui
-            .toggle_value(&mut self.settings.companion, tr!("chrome.companion"))
-            .on_hover_text(tr!("chrome.small_window_gives_live"))
-            .changed()
-        {
-            self.save_settings();
-        }
+    /// Top right: read collection. Returns whether it was clicked.
+    fn header_controls(&self, ui: &mut egui::Ui) -> bool {
         let button = egui::Button::new(if self.syncing {
             tr!("chrome.reading")
         } else {
             tr!("chrome.update_collection")
         });
         let hint = tr!("chrome.reads_cards_wildcards_running");
-        if ui
-            .add_enabled(!self.syncing, button)
+        ui.add_enabled(!self.syncing, button)
             .on_hover_text(hint)
             .clicked()
-        {
-            self.sync_collection();
-        }
     }
 
     /// Status line at the bottom: running fetches, message, card data.
@@ -255,14 +245,12 @@ impl App {
     }
 }
 
-/// Top bar: card count and wildcards of the collection.
+/// Top bar: card count and wildcards of the collection. Sits in a right to
+/// left layout, so the parts are added from the right end.
 fn collection_summary(ui: &mut egui::Ui, collection: Option<&Collection>) {
     match collection {
         Some(c) => {
-            ui.label(tr!("chrome.cards", v = c.total_cards()))
-                .on_hover_text(tr!("chrome.collection_read", v = c.age_text()));
-            note(ui, tr!("chrome.wildcards_2"));
-            for (i, n) in c.wildcards.as_array().iter().enumerate() {
+            for (i, n) in c.wildcards.as_array().iter().enumerate().rev() {
                 ui.label(
                     RichText::new(format!("{} {n}", ["C", "U", "R", "M"][i]))
                         .color(theme::rarity(ui.ctx(), Rarity::WILDCARDS[i]))
@@ -274,6 +262,9 @@ fn collection_summary(ui: &mut egui::Ui, collection: Option<&Collection>) {
                     rarity_names = Rarity::WILDCARDS[i].label()
                 ));
             }
+            note(ui, tr!("chrome.wildcards_2"));
+            ui.label(tr!("chrome.cards", v = c.total_cards()))
+                .on_hover_text(tr!("chrome.collection_read", v = c.age_text()));
         }
         None => {
             toned(ui, Tone::Warn, tr!("chrome.collection_read_yet"));
