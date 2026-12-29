@@ -208,7 +208,7 @@ fn key_figures(ui: &mut egui::Ui, r: &games::Report) {
     });
 }
 
-/// The three most frequent kinds of mistakes, one line each.
+/// The three most frequent kinds of mistakes, each with one example.
 fn top_tips_short(ui: &mut egui::Ui, r: &games::Report) {
     let top: Vec<&games::Category> = r
         .categories
@@ -224,11 +224,23 @@ fn top_tips_short(ui: &mut egui::Ui, r: &games::Report) {
         );
     }
     for (n, c) in top.iter().enumerate() {
-        toned(
-            ui,
-            Tone::Warn,
-            format!("{}. {} ({}×)", n + 1, c.title(), c.items.len()),
-        );
+        egui::Frame::NONE
+            .fill(theme::sunken_fill(ui.ctx()))
+            .corner_radius(theme::CARD_ROUNDING)
+            .inner_margin(theme::TILE_PADDING)
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                toned(
+                    ui,
+                    Tone::Warn,
+                    format!("{}. {} ({}×)", n + 1, c.title(), c.items.len()),
+                );
+                let example = &c.items[0];
+                note(
+                    ui,
+                    tr!("home.example", turn = example.turn, text = example.text),
+                );
+            });
     }
 }
 

@@ -419,9 +419,6 @@ deck_view.arena_decks_import:
 deck_view.copy_arena:
   de: "Für Arena kopieren"
   en: "Copy for Arena"
-deck_view.required_wildcards:
-  de: "Benötigte Wildcards:"
-  en: "Required wildcards:"
 deck_view.owned:
   de: "Besitz"
   en: "Owned"
@@ -452,21 +449,24 @@ deck_view.reset_replacements:
 deck_view.missing:
   de: "Fehlt"
   en: "Missing"
-deck_view.you_have:
-  de: "%{need} %{rarity_names} (du hast %{wc})"
-  en: "%{need} %{rarity_names} (you have %{wc})"
 deck_view.build_deck_completely:
   de: "Du kannst dieses Deck komplett bauen."
   en: "You can build this deck completely."
+deck_view.tile_owned:
+  de: "Karten vorhanden"
+  en: "Cards owned"
+deck_view.tile_you_have:
+  de: "Wildcards nötig, du hast %{wc}"
+  en: "wildcards needed, you have %{wc}"
+deck_view.tile_unavailable:
+  de: "Nicht in Arena"
+  en: "Not in Arena"
+deck_view.tile_unavailable_sub:
+  de: "Karten, die es in Arena nicht gibt"
+  en: "cards that don't exist in Arena"
 deck_view.card:
   de: "Karte"
   en: "Card"
-deck_view.cards_available_arena:
-  de: "%{unavailable} Karten gibt es in Arena nicht"
-  en: "%{unavailable} cards are not available in Arena"
-deck_view.cards_owned:
-  de: "%{missing} von %{total} Karten vorhanden (%{v} %)"
-  en: "%{missing} of %{total} cards owned (%{v} %)"
 deck_view.no_image_available:
   de: "Kein Bild verfügbar"
   en: "No image available"
@@ -1175,12 +1175,12 @@ lists.tournament:
 lists.wildcards_needed:
   de: "Wildcards nötig"
   en: "Wildcards needed"
-live_draw.you:
-  de: "Du: %{me}"
-  en: "You: %{me}"
-live_draw.opponent:
-  de: "Gegner: %{opp}"
-  en: "Opponent: %{opp}"
+live_draw.you_label:
+  de: "Du"
+  en: "You"
+live_draw.opponent_label:
+  de: "Gegner"
+  en: "Opponent"
 live_draw.opponent_2:
   de: "Gegner: %{opponent}"
   en: "Opponent: %{opponent}"
