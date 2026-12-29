@@ -30,19 +30,17 @@ pub(super) fn card_stroke(ctx: &egui::Context) -> egui::Stroke {
 }
 
 /// Text size of the main areas in the navigation.
-pub(super) const AREA_TEXT: f32 = 16.0;
+pub(super) const AREA_TEXT: f32 = 15.0;
 /// Corner rounding and inner padding of the game mode box.
-pub(super) const NAV_ROUNDING: f32 = 6.0;
+pub(super) const NAV_ROUNDING: f32 = 10.0;
 pub(super) const NAV_PADDING: f32 = 4.0;
-
-/// Background that highlights the frame of everything: the game mode.
-pub(super) fn accent_fill(ctx: &egui::Context) -> Color32 {
-    ctx.global_style()
-        .visuals
-        .selection
-        .bg_fill
-        .gamma_multiply(0.35)
-}
+/// Width of the navigation rail on the left and height of its entries.
+pub(super) const RAIL_WIDTH: f32 = 200.0;
+pub(super) const RAIL_ITEM_HEIGHT: f32 = 34.0;
+/// Indent of the sub pages below an area in the rail.
+pub(super) const RAIL_INDENT: f32 = 14.0;
+/// Text size of the app name at the top of the rail.
+pub(super) const BRAND_TEXT: f32 = 18.0;
 
 /// Meaning of a color; the color itself depends on the design.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -119,17 +117,136 @@ pub(super) fn rarity(ctx: &egui::Context, r: Rarity) -> Color32 {
     }
 }
 
+/// Background of the navigation rail: a shade off the page.
+pub(super) fn rail_fill(ctx: &egui::Context) -> Color32 {
+    if ctx.global_style().visuals.dark_mode {
+        INK.rail
+    } else {
+        Color32::from_rgb(236, 238, 242)
+    }
+}
+
+/// Text on a gold background.
+pub(super) fn on_gold() -> Color32 {
+    Color32::from_rgb(26, 20, 5)
+}
+
+/// Status dot of the companion: on or off.
+pub(super) fn dot(ctx: &egui::Context, on: bool) -> Color32 {
+    tone(ctx, if on { Tone::Good } else { Tone::Muted })
+}
+
+/// The dark "card table" design: ink ground, panel cards and gold as the
+/// only accent.
+struct Ink {
+    page: Color32,
+    rail: Color32,
+    card: Color32,
+    sunken: Color32,
+    line: Color32,
+    text: Color32,
+    widget: Color32,
+    hover: Color32,
+    pressed: Color32,
+    gold: Color32,
+    gold_dim: Color32,
+    gold_text: Color32,
+}
+
+const INK: Ink = Ink {
+    page: Color32::from_rgb(15, 18, 24),
+    rail: Color32::from_rgb(20, 24, 33),
+    card: Color32::from_rgb(26, 31, 41),
+    sunken: Color32::from_rgb(11, 14, 19),
+    line: Color32::from_rgb(42, 49, 64),
+    text: Color32::from_rgb(214, 219, 228),
+    widget: Color32::from_rgb(34, 40, 54),
+    hover: Color32::from_rgb(44, 51, 66),
+    pressed: Color32::from_rgb(52, 60, 77),
+    gold: Color32::from_rgb(242, 181, 68),
+    gold_dim: Color32::from_rgb(120, 92, 30),
+    gold_text: Color32::from_rgb(255, 243, 214),
+};
+
+/// Corner rounding of buttons and fields, and of windows and menus.
+const WIDGET_ROUNDING: u8 = 7;
+const WINDOW_ROUNDING: u8 = 12;
+
+fn dark_visuals() -> egui::Visuals {
+    let mut v = egui::Visuals::dark();
+    v.panel_fill = INK.page;
+    v.window_fill = INK.card;
+    v.faint_bg_color = INK.card;
+    v.extreme_bg_color = INK.sunken;
+    v.window_stroke = egui::Stroke::new(1.0, INK.line);
+    v.hyperlink_color = INK.gold;
+    v.selection.bg_fill = INK.gold_dim;
+    v.selection.stroke = egui::Stroke::new(1.0, INK.gold_text);
+    let w = &mut v.widgets;
+    w.noninteractive.bg_stroke = egui::Stroke::new(1.0, INK.line);
+    w.noninteractive.fg_stroke = egui::Stroke::new(1.0, INK.text);
+    for (state, fill) in [
+        (&mut w.inactive, INK.widget),
+        (&mut w.hovered, INK.hover),
+        (&mut w.active, INK.pressed),
+        (&mut w.open, INK.hover),
+    ] {
+        state.bg_fill = fill;
+        state.weak_bg_fill = fill;
+    }
+    w.hovered.bg_stroke = egui::Stroke::new(1.0, INK.gold_dim);
+    rounded(v)
+}
+
+fn light_visuals() -> egui::Visuals {
+    let mut v = egui::Visuals::light();
+    v.hyperlink_color = Color32::from_rgb(138, 90, 0);
+    v.selection.bg_fill = Color32::from_rgb(245, 213, 138);
+    v.selection.stroke = egui::Stroke::new(1.0, Color32::from_rgb(58, 42, 0));
+    rounded(v)
+}
+
+fn rounded(mut v: egui::Visuals) -> egui::Visuals {
+    let r = egui::CornerRadius::same(WIDGET_ROUNDING);
+    let w = &mut v.widgets;
+    for state in [
+        &mut w.noninteractive,
+        &mut w.inactive,
+        &mut w.hovered,
+        &mut w.active,
+        &mut w.open,
+    ] {
+        state.corner_radius = r;
+    }
+    v.window_corner_radius = egui::CornerRadius::same(WINDOW_ROUNDING);
+    v.menu_corner_radius = r;
+    v
+}
+
+/// Gold of the active game mode and the selected page.
+pub(super) fn gold(ctx: &egui::Context) -> Color32 {
+    if ctx.global_style().visuals.dark_mode {
+        INK.gold
+    } else {
+        Color32::from_rgb(138, 90, 0)
+    }
+}
+
 /// Spacing between elements and inner padding of buttons.
 const ITEM_SPACING: egui::Vec2 = egui::vec2(8.0, 6.0);
-const BUTTON_PADDING: egui::Vec2 = egui::vec2(8.0, 4.0);
+const BUTTON_PADDING: egui::Vec2 = egui::vec2(10.0, 5.0);
 /// Size of a card image on hover.
 pub(super) const CARD_IMAGE: egui::Vec2 = egui::vec2(244.0, 340.0);
 
 /// Set spacing and text size for the whole interface.
 pub(super) fn apply(ctx: &egui::Context, zoom: f32) {
-    ctx.global_style_mut(|style| {
-        style.spacing.item_spacing = ITEM_SPACING;
-        style.spacing.button_padding = BUTTON_PADDING;
-    });
+    ctx.set_visuals_of(egui::Theme::Dark, dark_visuals());
+    ctx.set_visuals_of(egui::Theme::Light, light_visuals());
+    for theme in [egui::Theme::Dark, egui::Theme::Light] {
+        ctx.style_mut_of(theme, |style| {
+            style.spacing.item_spacing = ITEM_SPACING;
+            style.spacing.button_padding = BUTTON_PADDING;
+        });
+    }
     ctx.set_zoom_factor(zoom);
 }
