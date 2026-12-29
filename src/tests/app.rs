@@ -228,11 +228,11 @@ fn tabs_fit_the_game_mode() {
             .map(Tab::saved)
             .collect()
     };
-    // Saved order: Meta, Paste, Built, Games, DeckCheck, Events.
-    assert_eq!(shown(GameFormat::Standard), vec![0, 1, 2, 3, 4, 5]);
-    assert_eq!(shown(GameFormat::Brawl), vec![1, 2, 3, 4]);
-    assert_eq!(shown(GameFormat::Timeless), vec![1, 3, 4]);
-    assert_eq!(shown(GameFormat::Limited), vec![3]);
+    // Saved order: Meta, Paste, Built, Games, DeckCheck, Events, Home.
+    assert_eq!(shown(GameFormat::Standard), vec![0, 1, 2, 3, 4, 5, 6]);
+    assert_eq!(shown(GameFormat::Brawl), vec![1, 2, 3, 4, 6]);
+    assert_eq!(shown(GameFormat::Timeless), vec![1, 3, 4, 6]);
+    assert_eq!(shown(GameFormat::Limited), vec![3, 6]);
 }
 
 #[test]

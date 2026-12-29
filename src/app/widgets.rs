@@ -166,6 +166,7 @@ pub(super) fn card<R>(
     content: impl FnOnce(&mut egui::Ui) -> R,
 ) -> R {
     egui::Frame::NONE
+        .fill(theme::tile_fill(ui.ctx()))
         .stroke(theme::card_stroke(ui.ctx()))
         .corner_radius(theme::CARD_ROUNDING)
         .inner_margin(theme::CARD_PADDING)

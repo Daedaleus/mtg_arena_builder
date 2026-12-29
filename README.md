@@ -18,14 +18,15 @@ language.
 > but has not been tried in real use yet. macOS is checked in CI for pull
 > requests; there is no macOS download, build it from source.
 
-![Tournament decks: what your collection is missing for a deck, wildcards and replacements](docs/screenshots/tournament-decks.png)
+![Start page: the deck you can play now, your wildcards, almost finished decks and your recent games](docs/screenshots/start.png)
 
 ## Features
 
-Choose your **game mode** at the top left (Standard, Historic, Explorer, Alchemy, Timeless, Brawl, Standard Brawl or Limited): the areas below only show what fits it – decks, games and deck checks of that mode.
+Choose your **game mode** at the top (Standard, Historic, Explorer, Alchemy, Timeless, Brawl, Standard Brawl or Limited): the areas below only show what fits it – decks, games and deck checks of that mode.
 
 | Area | What it does |
 |---|---|
+| **Start** | What you can play right now: the tournament deck closest to done, your wildcards and what holds you back, almost finished archetypes, your recent games and the mistake to work on. |
 | **Decks › Tournament decks** | Archetypes and decklists from MTGTop8 per format. Shows what your collection is missing and whether your wildcards are enough; replacement cards from your collection, *Build budget version*, a **wildcard plan** (what you can craft now and in which order the rest follows), **sample hands** and export for the Arena import. |
 | **Decks › Official events** | Decklists from magic.gg: World Championship, Arena Championship, Regional Championships and the weekly ranked decks. Archetypes are recognised from the MTGTop8 lists. |
 | **Decks › From my collection** | Builds 60-card decks per colour or colour pair using only cards you own (mana curve, creatures, removal, matching lands). In Brawl: one-copy decks around an owned commander in its colours. |
@@ -41,6 +42,14 @@ Choose your **game mode** at the top left (Standard, Historic, Explorer, Alchemy
   <tr>
     <td align="center"><em>My games</em> – play style and what to improve</td>
     <td align="center"><em>Improve deck</em> – how you use each card</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/tournament-decks.png" alt="Tournament decks: what your collection is missing for a deck, wildcards and replacements"></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td align="center"><em>Tournament decks</em> – what you are missing</td>
+    <td></td>
   </tr>
   <tr>
     <td><img src="docs/screenshots/from-my-collection.png" alt="From my collection: decks built only from cards you own"></td>
